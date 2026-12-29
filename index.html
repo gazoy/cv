@@ -20,6 +20,7 @@
   --measure:66ch;
   --bar:rgba(246,247,244,.92);
   --hl:rgba(30,102,80,.16);
+  --name:clamp(3.4rem,10.5vw,7.4rem);
   color-scheme:light;
 }
 :root[data-theme="dark"]{
@@ -80,7 +81,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--up);outline-offset:
 .hero{padding:80px 0 64px;border-bottom:1px solid var(--rule)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:end}
 h1{
-  font-size:clamp(3.4rem,10.5vw,7.4rem);
+  font-size:var(--name);
   line-height:.86;
   font-weight:700;
   letter-spacing:-.045em;
@@ -90,8 +91,9 @@ h1 span{display:block}
 .whoami{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .whoami h1{flex:none}
 .punk{
-  flex:0 1 auto;width:96px;min-width:48px;height:auto;
-  image-rendering:pixelated;margin-top:.1em;
+  flex:0 1 auto;width:calc(1.58 * var(--name));min-width:48px;
+  aspect-ratio:1/1;height:auto;
+  image-rendering:pixelated;margin-top:calc(.058 * var(--name));
 }
 .roles{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .roles li{
