@@ -87,6 +87,12 @@ h1{
   margin:0 0 26px;
 }
 h1 span{display:block}
+.whoami{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.whoami h1{flex:none}
+.punk{
+  flex:0 1 auto;width:96px;min-width:48px;height:auto;
+  image-rendering:pixelated;margin-top:.1em;
+}
 .roles{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .roles li{
   display:flex;justify-content:space-between;gap:12px;
@@ -222,7 +228,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 
 <header class="hero"><div class="wrap hero-grid">
   <div>
-    <h1><span>Gareth</span><span>Oyston</span></h1>
+    <div class="whoami">
+      <h1><span>Gareth</span><span>Oyston</span></h1>
+      <img class="punk" src="punk.png" width="384" height="384" alt="Gareth Oyston">
+    </div>
     <ul class="roles">
       <li>Trading <span>Elliott Wave &amp; Gann</span></li>
       <li>Research <span>AI for UAV swarms</span></li>
