@@ -393,7 +393,7 @@ var T=20,ROWS=11,VH=220,GR=1400,JV=-480,SP=130,PW=14,PH=24,PULL=1.8,VW=260;
 var HINT='Arrow keys and space, or the buttons. Hit crates from below; land on bugs.';
 var base=[],acc=8;L.forEach(function(l){base.push(acc);acc+=l.n});
 var BEACON=base[6]+24,COLS=acc+8;
-var BODY=["....nnnnnnn.....","..nwwwwwwwwwn...","..nbbbbbbbbbn...","..nnnnnnnnnnn...","..nsnoonsnoon...","..nsssssnnssn...","..nsssssssssn...","..nssssnnnssn...","..nssssssssn....","...GGgkkgggG....","...Gggggggggg...","...Ggggwwgggg...","...Gggwggwggg...","...Gggwwwwggg...","...Gggwggwggg...","...GggggggggG...","...GGGGGGGGGG..."];
+var BODY=["....nnnnnnn.....","..nwwwwwwwwwn...","..nbbbbbbbbbn...","..nnnnnnnnnnn...","..nsnoonsnoon...","..nsssssnnssn...","..nsssssssssn...","..nssssnnnssn...","..nssssssssn....","...nGGgkkgGGn...","...nGggggggGn...","...nGggggwwGn...","...nGggwwggGn...","...nGwwggggGn...","...nGggggggGn...","...nGggggggGn...","...nnnnnnnnnn..."];
 var PAL={n:'#000000',s:'#DBB17F',k:'#C08F5E',b:'#1B6ED6',m:'#5D390F',o:'#C77415',g:'#A3A6AE',G:'#7B7E87',w:'#FFFFFF'};
 var MONO='"IBM Plex Mono",ui-monospace,monospace';
 var x=cv.getContext('2d'),off=document.createElement('canvas'),g=off.getContext('2d');
@@ -426,7 +426,7 @@ b=base[5];s=L[5].c;
 cr(b+8,5,s[0]);cr(b+13,5,s[1]);cr(b+18,5,s[2]);bug(b+6,b+10,50);bug(b+11,b+15,65);bug(b+16,b+20,80);pit(b+22,b+23);
 b=base[6];s=L[6].c;
 cr(b+5,5,s[0]);cr(b+7,5,s[1]);cr(b+9,5,s[2]);for(k=1;k<=5;k++)col(b+12+k,k);col(b+18,5);col(b+19,5);bug(b+20,b+22,30)}
-function spawn(){var c=cp<0?2:base[cp]+1;p={x:c*T+3,y:9*T-PH,vx:0,vy:0,g:1,f:1}}
+function spawn(){var c=cp<0?2:base[cp]+1;p={x:c*T+3,y:9*T-PH,vx:0,vy:0,g:1,f:1,sq:0}}
 function reset(){build();pops=[];parts=[];bm={};run=false;done=false;score=0;sq=0;unl=0;cp=-1;flash=0;tm=0;end=0;et=0;spawn();cam=0;log.textContent='';go.textContent='Start';res.textContent=HINT;draw()}
 function solid(c,r){if(c<0||c>=COLS)return true;if(r<0||r>=ROWS)return false;return map[r][c]!==' '}
 function hit(px,py){for(var c=Math.floor(px/T);c<=Math.floor((px+PW-.01)/T);c++)for(var r=Math.floor(py/T);r<=Math.floor((py+PH-.01)/T);r++)if(solid(c,r))return{c:c,r:r};return null}
@@ -447,14 +447,14 @@ if(et>PULL+.5)end=2}}
 else{p.vx=SP*.7;p.x+=p.vx*dt;
 if(p.x-cam>VW+12){run=false;done=true;go.textContent='Play again';
 res.textContent='CV complete: '+score+' of '+nc+' skills, '+sq+' of '+bugs.length+' bugs fixed.'}}}
-function step(dt){tm+=dt;fx2(dt);
+function step(dt){tm+=dt;fx2(dt);if(p.sq>0)p.sq-=dt;
 if(end){ending(dt);return}
 p.vx=(key.r-key.l)*SP;if(p.vx)p.f=p.vx>0?1:-1;
 if(key.j&&p.g){p.vy=JV;p.g=0;puff(p.x+7,p.y+PH,3,'soft',10)}
 p.vy=Math.min(p.vy+GR*dt,560);
 var nx=p.x+p.vx*dt,k=hit(nx,p.y);if(k){nx=p.vx>0?k.c*T-PW:(k.c+1)*T}p.x=nx;
 var ny=p.y+p.vy*dt;k=hit(p.x,ny);
-if(k){if(p.vy>0){ny=k.r*T-PH;if(!p.g&&p.vy>250)puff(p.x+7,ny+PH,4,'soft',10);p.g=1}else{ny=(k.r+1)*T;var mc=Math.floor((p.x+PW/2)/T);if(!bump(mc,k.r))bump(k.c,k.r)}p.vy=0}else{p.g=0}
+if(k){if(p.vy>0){ny=k.r*T-PH;if(!p.g&&p.vy>250){puff(p.x+7,ny+PH,4,'soft',10);p.sq=.11}p.g=1}else{ny=(k.r+1)*T;var mc=Math.floor((p.x+PW/2)/T);if(!bump(mc,k.r))bump(k.c,k.r)}p.vy=0}else{p.g=0}
 p.y=ny;
 if(p.y>VH+40)die();
 bugs.forEach(function(b){if(b.dead)return;b.x+=b.dir*b.v*dt;if(b.x<b.min){b.x=b.min;b.dir=1}if(b.x>b.max){b.x=b.max;b.dir=-1}
@@ -475,21 +475,23 @@ else if(ch==='B'){R(P.ink,sx,y,T,T);R(P.paper,sx+1,y+1,T-2,T-2);R(P.ink,sx,y+9,T
 else if(ch==='C'||ch==='U'){var q=bm[c+','+r];if(q)y-=Math.round(5*Math.sin(Math.PI*q/.18));
 if(ch==='C'){R(P.edge,sx,y,T,T);R(P.win,sx+1,y+1,T-2,T-2);R('#E8A64B',sx+1,y+1,T-2,1);R('#E8A64B',sx+1,y+1,1,T-2);R('#8A5210',sx+1,y+T-2,T-2,1);R('#8A5210',sx+T-2,y+1,1,T-2);R('#FFFFFF',sx+8,y+5,4,10);R('#FFFFFF',sx+5,y+8,10,4);if(Math.floor(tm*3)%4===0)R('#FFFFFF',sx+3,y+3,2,2)}
 else{R(P.soft,sx,y,T,T);R(P.paper,sx+1,y+1,T-2,T-2);R(P.rule,sx+5,y+5,10,10)}}}
-function man(ox,oy){var f=p.f>0,walk=p.vx!==0&&p.g,air=!p.g,pull=end===1&&p.g&&et<PULL,s=Math.sin(tm*13),c=Math.cos(tm*13);
+function man(ox,oy){var EDG=PAL.n,f=p.f>0,walk=p.vx!==0&&p.g,air=!p.g,pull=end===1&&p.g&&et<PULL,s=Math.sin(tm*13),c=Math.cos(tm*13);
 var fx=function(a,w){return f?ox+a:ox+16-a-w};
-var bob=walk&&Math.abs(s)>.6?-1:0,by=oy+bob;
+var bob=walk&&Math.abs(s)>.6?-1:0,by=oy+bob+(p.sq>0?1:0);
 if(p.g){g.globalAlpha=.2;R(P.ink,ox+2,oy+24,12,2);g.globalAlpha=1}
 var o1=0,l1=0,o2=0,l2=0;
 if(walk){o1=Math.round(3*s);o2=-o1;l1=c>.3?2:0;l2=c<-.3?2:0}else if(air){o1=2;o2=-2;l2=2;l1=p.vy<0?0:1}else if(pull){o1=1;o2=-2}
-var leg=function(hx,o,l,dk){R(dk?'#2C3970':'#3A4A8C',fx(hx+Math.round(o/2),4),oy+19,4,2);R(dk?'#C08F5E':'#DBB17F',fx(hx+o+1,2),oy+20-l,2,2);R('#C9CDD2',fx(hx+o,4),oy+22-l,4,1);R(P.ink,fx(hx+o,5),oy+23-l,5,1)};
+var leg=function(hx,o,l,dk){R(dk?'#2C3970':'#3A4A8C',fx(hx+Math.round(o/2),4),oy+19,4,2);R(dk?'#C08F5E':'#DBB17F',fx(hx+o+1,2),oy+21-l,2,2);R(EDG,fx(hx+o,4),oy+23-l,4,1)};
 leg(4,o2,l2,1);
 var sw=walk?Math.round(2*s):0,pd=Math.round(3*Math.sin(tm*9));
-var arm=function(a,dx,dk){var cl=dk?'#7B7E87':'#A3A6AE';
-if(pull){var d=dk?-pd:pd;R(cl,fx(dk?10:12,3),by+6+d,3,7);R('#DBB17F',fx(dk?10:12,4),by+4+d,4,2)}
-else if(air){R(cl,fx(a,3),by+5,3,7);R('#DBB17F',fx(a,3),by+3,3,2)}
-else{R(cl,fx(a+dx,3),by+10,3,6);R('#DBB17F',fx(a+dx,3),by+16,3,2)}};
+var arm=function(a,dx,dk){var cl=dk?'#6E7179':'#9598A1',ax,ay;
+if(pull){var d=dk?-pd:pd;ax=fx(dk?10:12,3);ay=by+4+d;R(EDG,ax-1,ay-1,5,11);R('#DBB17F',ax,ay,3,2);R(cl,ax,ay+2,3,7)}
+else if(air){ax=fx(a,3);ay=by+3;R(EDG,ax-1,ay-1,5,11);R('#DBB17F',ax,ay,3,2);R(cl,ax,ay+2,3,7)}
+else{ax=fx(a+dx,3);ay=by+10;R(EDG,ax-1,ay-1,5,10);R(cl,ax,ay,3,6);R('#DBB17F',ax,ay+6,3,2)}};
 if(!pull)arm(1,sw,1);
-R('#3A4A8C',fx(3,10),by+17,10,3);
+R('#3A4A8C',fx(3,10),by+17,10,3);R(EDG,fx(3,10),by+20,10,1);
+var ty=by+3+(walk?Math.round(1.4*s):(air?-1:0));
+R(EDG,fx(-3,3),ty-1,3,1);R('#FFFFFF',fx(-2,2),ty,2,1);R('#1B6ED6',fx(-3,3),ty+1,3,1);R(EDG,fx(-3,3),ty+2,3,1);
 for(var r=0;r<17;r++){var row=BODY[r];for(var k=0;k<16;k++){var ch=row.charAt(k);if(ch!=='.')R(PAL[ch],f?ox+k:ox+15-k,by+r,1,1)}}
 leg(9,o1,l1,0);if(pull)arm(1,0,1);arm(12,-sw,0)}
 function scene(){var i,cx,c,sx;
